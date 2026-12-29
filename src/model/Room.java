@@ -35,5 +35,11 @@ public class Room {
         }
     }
 
-    
+    @Override
+    public String toString() {
+        return "Room{" +
+                "name='" + name + '\'' +
+                ", roomType=" + roomType +
+                '}';
+    }
 }

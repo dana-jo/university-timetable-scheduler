@@ -14,19 +14,11 @@ public class Session {
     // Practical :
     public Group group; // or we can remove the group and say the practical session is one cohort and the number of the group
 
-    // Professor professor;
+    public Teacher teacher;
     public int duration;
 
     public Session() {
         this.cohorts = new ArrayList<>();
-    }
-
-    public Session(Subject subject, SessionType sessionType, List<Cohort> cohorts,
-                   int duration) {
-        this.subject = subject;
-        this.sessionType = sessionType;
-        this.cohorts = cohorts != null ? cohorts : new ArrayList<>();
-        this.duration = duration;
     }
 
     public Session(Subject subject, SessionType sessionType, int duration) {
@@ -43,63 +35,12 @@ public class Session {
         this.duration = duration;
     }
 
-    public Subject getSubject() {
-        return subject;
-    }
-
-    public void setSubject(Subject subject) {
-        this.subject = subject;
-    }
-
-    public SessionType getSessionType() {
-        return sessionType;
-    }
-
-    public void setSessionType(SessionType sessionType) {
-        this.sessionType = sessionType;
-    }
-
-    public List<Cohort> getCohorts() {
-        return cohorts;
-    }
-
-    public void setCohorts(List<Cohort> cohorts) {
-        this.cohorts = cohorts != null ? cohorts : new ArrayList<>();
-    }
-
-    public Group getGroup() {
-        return group;
-    }
-
-    public void setGroup(Group group) {
-        this.group = group;
-    }
-
-    public int getDuration() {
-        return duration;
-    }
-
-    public void setDuration(int duration) {
-        this.duration = duration;
-    }
-
     public void addCohortToTheoreticalSession(Cohort cohort){
         if(this.cohorts==null) this.cohorts = new ArrayList<>();
         this.cohorts.add(cohort);
     }
 
-    // public void printSession() {
-    //     System.out.println("Subject: " + subject);
-    //     System.out.println("Session type: " + sessionType);
 
-    //     if (sessionType == SessionType.THEORETICAL) {
-    //         System.out.println("Cohorts: " + cohorts);
-    //     } else if (sessionType == SessionType.PRACTICAL) {
-    //         System.out.println("Group: " + group);
-    //     }
-
-    //     System.out.println("Duration: " + duration);
-    // }
 
     @Override
     public String toString() {
@@ -110,6 +51,9 @@ public class Session {
 
         details.append("Subject: ")
                .append(subject.name.replace('_', ' '))
+               .append('\n')
+               .append("Teacher: ")
+               .append(teacher == null ? "not assigned" : teacher.name)
                .append('\n')
                .append("Duration: ").append(duration).append(" hour")
                .append(duration == 1 ? "" : "s");

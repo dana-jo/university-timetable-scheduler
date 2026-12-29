@@ -2,6 +2,7 @@ import model.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -29,6 +30,27 @@ public class Main{
 
         cohorts.add(SECohort);
         cohorts.add(AICohort);
+
+        Teacher theoreticalTeacher = new Teacher(
+                "Dr. Alex",
+                SessionType.THEORETICAL,
+                List.of(s1, s2, s3));
+        Teacher practicalTeacher = new Teacher(
+                "Eng. Jordan",
+                SessionType.PRACTICAL,
+                List.of(s1, s2, s3));
+
+        Teacher practicalTeacher2 = new Teacher(
+                "Eng. Adam",
+                SessionType.PRACTICAL,
+                List.of(s1, s2, s3));
+
+        markTeacherFreeAllWeek(theoreticalTeacher);
+        markTeacherFreeAllWeek(practicalTeacher);
+        markTeacherFreeAllWeek(practicalTeacher2);
+
+
+        List<Teacher> teachers = List.of(theoreticalTeacher, practicalTeacher, practicalTeacher2);
 
         Map<Subject, Session> theoreticalSessions = new HashMap<>();
         List<Session> practicalSessions = new ArrayList<>();
@@ -66,10 +88,36 @@ public class Main{
         sessions.addAll(theoreticalSessions.values());
         sessions.addAll(practicalSessions);
 
+        Map<Subject, Integer> teacherTurn = new LinkedHashMap<>();
+        for (Session session : sessions) {
+            List<Teacher> matches = new ArrayList<>();
+            for (Teacher teacher : teachers) {
+                if (teacher.canGiveThisSession(session)) {
+                    matches.add(teacher);
+                }
+            }
+
+            if (matches.isEmpty()) {
+                throw new IllegalStateException(
+                        "No teacher can give " + session.sessionType + " session for "
+                                + session.subject.name);
+            }
+
+            int turn = teacherTurn.getOrDefault(session.subject, 0);
+            session.teacher = matches.get(turn % matches.size());
+            teacherTurn.put(session.subject, turn + 1);
+        }
+
         for (Session session : sessions) {
             System.out.println(session);
             System.out.println();
         }
 
+    }
+
+    private static void markTeacherFreeAllWeek(Teacher teacher) {
+        for (int day = 0; day < 5; day++) {
+            teacher.markAvailable(day, 0, 9);
+        }
     }
 }

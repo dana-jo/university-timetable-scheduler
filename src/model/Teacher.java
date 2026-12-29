@@ -24,11 +24,10 @@ public class Teacher {
         return session.sessionType == sessionType && subjects.contains(session.subject);
     }
 
-    public Teacher(String name, SessionType sessionType, List<Subject> subjects, boolean[][] available){
+    public Teacher(String name, SessionType sessionType, List<Subject> subjects) {
         this.name = name;
         this.sessionType = sessionType;
         this.subjects = subjects;
-        this.available = available;
     }
 
     public void markAvailable(int day, int startSlot, int endSlot) {
