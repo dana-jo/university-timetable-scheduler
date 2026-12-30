@@ -40,6 +40,26 @@ public class Session {
         this.cohorts.add(cohort);
     }
 
+    public boolean sharesStudentsWith(Session other){
+        if(this.sessionType == other.sessionType){
+            if(this.sessionType == SessionType.THEORETICAL){
+
+                for(Cohort c : other.cohorts) {
+                    if(this.cohorts.contains(c)) return true;
+                }
+
+                return false;
+            }else{
+                return this.group == other.group;
+            }
+        }else{
+            if(this.sessionType == SessionType.THEORETICAL){
+                return this.cohorts.contains(other.group.cohort);
+            }else{
+                return other.cohorts.contains(this.group.cohort);
+            }
+        }
+    }
 
 
     @Override

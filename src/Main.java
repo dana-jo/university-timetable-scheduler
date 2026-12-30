@@ -1,4 +1,5 @@
 import model.*;
+import state.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -113,7 +114,48 @@ public class Main{
             System.out.println();
         }
 
+        // ////////////////////////////////////////////////////////
+
+        Session searchingLecture =
+                new Session(s1, SessionType.THEORETICAL, 1);
+        searchingLecture.addCohortToTheoreticalSession(SECohort);
+        searchingLecture.addCohortToTheoreticalSession(AICohort);
+
+        Session neuralLecture =
+                new Session(s2, SessionType.THEORETICAL, 1);
+        neuralLecture.addCohortToTheoreticalSession(AICohort);
+
+        Session osLecture =
+                new Session(s3, SessionType.THEORETICAL, 1);
+        osLecture.addCohortToTheoreticalSession(SECohort);
+
+        Group aiGroup1 = new Group(1, AICohort);
+        Group seGroup1 = new Group(1, SECohort);
+
+        Session seGroup1Practical =
+                new Session(s1, SessionType.PRACTICAL, seGroup1, 1);
+        Session searchingAiGroup1Practical =
+                new Session(s1, SessionType.PRACTICAL, aiGroup1, 1);
+        Session neuralAiGroup1Practical =
+                new Session(s2, SessionType.PRACTICAL, aiGroup1, 1);
+        Session searchingSeGroup1Practical =
+                new Session(s1, SessionType.PRACTICAL, seGroup1, 1);
+
+        System.out.println(searchingAiGroup1Practical.sharesStudentsWith(searchingSeGroup1Practical));
+
+        searchingLecture.teacher = theoreticalTeacher;
+        Placement simplePlacement = new Placement(searchingLecture, 0, 0, new Room("Room 101", RoomType.HALL));
+        System.out.println(simplePlacement);
+
+        Schedule schedule1 = new Schedule();
+        Schedule schedule2 = null;
+        
+        schedule2 = schedule1.withAdded(simplePlacement);
+        
+        System.out.println("Schedule size: " + schedule1.size());
+        System.out.println("Schedule size: " + schedule2.size());
     }
+
 
     private static void markTeacherFreeAllWeek(Teacher teacher) {
         for (int day = 0; day < 5; day++) {

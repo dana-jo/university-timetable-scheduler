@@ -1,6 +1,6 @@
 package state;
-import java.util.ArrayList;
-import java.util.List;
+// import java.util.ArrayList;
+// import java.util.List;
 
 import model.*;
 
@@ -33,6 +33,22 @@ public class Placement {
         // }
 
         // return false;
+    }
+
+    public boolean isValid(){
+        if(!this.room.isSuitableFor(this.session)) return false;
+        if(!this.room.isAvailableFor(this.day, this.startSlot, this.session.duration)) return false;
+        if(!this.session.teacher.isAvailableFor(this.day, this.startSlot, this.session.duration)) return false;
+        return true;
+    }
+
+    public boolean clashesWith(Placement other){
+        if(this.overlapsInTime(other)){
+            if(this.session.teacher == other.session.teacher) return true;
+            if(this.room == other.room) return true;
+            if(this.session.sharesStudentsWith(other.session))return true;
+        }
+        return false;
     }
 
     public String getDayName() {
