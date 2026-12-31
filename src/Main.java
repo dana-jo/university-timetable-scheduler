@@ -1,123 +1,17 @@
-import model.*;
+import ui.MainWindow;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
 
-public class Main{
-    public static void main(String[] args){
-
-        List<Cohort> cohorts = new ArrayList<>();
-        // List<Subject> subjects = new ArrayList<>();
-
-        
-        Cohort AICohort = new Cohort(4, Specialization.AI,4);
-        Cohort SECohort = new Cohort(4, Specialization.SE, 5);
-
-        Subject s1 = new Subject("Searching_Algorithms", 3 ,2);
-        Subject s2 = new Subject("Neural_Networks", 2 ,2);
-        Subject s3 = new Subject("Operating_Systems", 2 ,3);
-
-
-        
-        AICohort.addSubject(s1);
-        AICohort.addSubject(s2);
-
-        SECohort.addSubject(s1);
-        SECohort.addSubject(s3);
-
-        cohorts.add(SECohort);
-        cohorts.add(AICohort);
-
-        Teacher theoreticalTeacher = new Teacher(
-                "Dr. Alex",
-                SessionType.THEORETICAL,
-                List.of(s1, s2, s3));
-        Teacher practicalTeacher = new Teacher(
-                "Eng. Jordan",
-                SessionType.PRACTICAL,
-                List.of(s1, s2, s3));
-
-        Teacher practicalTeacher2 = new Teacher(
-                "Eng. Adam",
-                SessionType.PRACTICAL,
-                List.of(s1, s2, s3));
-
-        markTeacherFreeAllWeek(theoreticalTeacher);
-        markTeacherFreeAllWeek(practicalTeacher);
-        markTeacherFreeAllWeek(practicalTeacher2);
-
-
-        List<Teacher> teachers = List.of(theoreticalTeacher, practicalTeacher, practicalTeacher2);
-
-        Map<Subject, Session> theoreticalSessions = new HashMap<>();
-        List<Session> practicalSessions = new ArrayList<>();
-
-        for(Cohort c : cohorts){
-            for(Subject s : c.subjects){
-                if(!theoreticalSessions.containsKey(s)){
-                    theoreticalSessions.put(s, new Session(s, SessionType.THEORETICAL, s.num_of_hours_theoretical));
-                }
-
-                // or we can use this function
-                // theoreticalSessions.computeIfAbsent(s, k -> new Session(s, SessionType.THEORETICAL, s.num_of_hours_theoretical));
-
-                theoreticalSessions.get(s).addCohortToTheoreticalSession(c);
-
+public class Main {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            } catch (Exception ignored) {
+                // Keep Swing's default look if the system theme is unavailable.
             }
-        }
-
-        // for (Cohort c : cohorts) {
-        //     System.out.println(c);
-        // }
-
-        for(Cohort c : cohorts){
-            for(int i=1; i<=c.num_of_groups; i++){
-                Group g = new Group(i, c);
-                
-                for(Subject s : c.subjects){
-                    practicalSessions.add(new Session(s, SessionType.PRACTICAL, g, s.num_of_hours_practical));
-                }
-            }            
-        }
-        
-
-        List<Session> sessions = new ArrayList<>();
-        sessions.addAll(theoreticalSessions.values());
-        sessions.addAll(practicalSessions);
-
-        Map<Subject, Integer> teacherTurn = new LinkedHashMap<>();
-        for (Session session : sessions) {
-            List<Teacher> matches = new ArrayList<>();
-            for (Teacher teacher : teachers) {
-                if (teacher.canGiveThisSession(session)) {
-                    matches.add(teacher);
-                }
-            }
-
-            if (matches.isEmpty()) {
-                throw new IllegalStateException(
-                        "No teacher can give " + session.sessionType + " session for "
-                                + session.subject.name);
-            }
-
-            int turn = teacherTurn.getOrDefault(session.subject, 0);
-            session.teacher = matches.get(turn % matches.size());
-            teacherTurn.put(session.subject, turn + 1);
-        }
-
-        for (Session session : sessions) {
-            System.out.println(session);
-            System.out.println();
-        }
-
-    }
-
-    private static void markTeacherFreeAllWeek(Teacher teacher) {
-        for (int day = 0; day < 5; day++) {
-            teacher.markAvailable(day, 0, 9);
-        }
+            new MainWindow().setVisible(true);
+        });
     }
 }
