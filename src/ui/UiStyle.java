@@ -5,12 +5,15 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JTextField;
+import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.Color;
 import java.awt.Font;
 
 final class UiStyle {
     static final Color NAVY = new Color(24, 45, 76);
-    static final Color BLUE = new Color(48, 105, 170);
+    static final Color BLUE = new Color(28, 82, 143);
+    static final Color SECONDARY_BUTTON = new Color(211, 224, 240);
+    static final Color SECONDARY_BORDER = new Color(126, 151, 181);
     static final Color PALE_BLUE = new Color(238, 244, 251);
     static final Color TEXT = new Color(41, 52, 68);
     static final Color MUTED = new Color(111, 124, 142);
@@ -38,19 +41,31 @@ final class UiStyle {
     }
 
     static void primary(JButton button) {
+        button.setUI(new BasicButtonUI());
         button.setFont(BOLD);
         button.setForeground(WHITE);
         button.setBackground(BLUE);
         button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(9, 16, 9, 16));
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setBorderPainted(true);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(NAVY),
+                BorderFactory.createEmptyBorder(8, 15, 8, 15)));
     }
 
     static void secondary(JButton button) {
+        button.setUI(new BasicButtonUI());
         button.setFont(BODY);
         button.setForeground(NAVY);
-        button.setBackground(PALE_BLUE);
+        button.setBackground(SECONDARY_BUTTON);
         button.setFocusPainted(false);
-        button.setBorder(BorderFactory.createEmptyBorder(8, 13, 8, 13));
+        button.setOpaque(true);
+        button.setContentAreaFilled(true);
+        button.setBorderPainted(true);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(SECONDARY_BORDER),
+                BorderFactory.createEmptyBorder(7, 12, 7, 12)));
     }
 
     static void card(JComponent component) {

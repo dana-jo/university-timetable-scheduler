@@ -14,7 +14,7 @@ public class Session {
     // Practical :
     public Group group; // or we can remove the group and say the practical session is one cohort and the number of the group
 
-    public Teacher teacher;
+    // public Teacher teacher;
     public int duration;
 
     public Session() {
@@ -40,6 +40,26 @@ public class Session {
         this.cohorts.add(cohort);
     }
 
+    public boolean sharesStudentsWith(Session other){
+        if(this.sessionType == other.sessionType){
+            if(this.sessionType == SessionType.THEORETICAL){
+
+                for(Cohort c : other.cohorts) {
+                    if(this.cohorts.contains(c)) return true;
+                }
+
+                return false;
+            }else{
+                return this.group == other.group;
+            }
+        }else{
+            if(this.sessionType == SessionType.THEORETICAL){
+                return this.cohorts.contains(other.group.cohort);
+            }else{
+                return other.cohorts.contains(this.group.cohort);
+            }
+        }
+    }
 
 
     @Override
@@ -51,9 +71,6 @@ public class Session {
 
         details.append("Subject: ")
                .append(subject.name.replace('_', ' '))
-               .append('\n')
-               .append("Teacher: ")
-               .append(teacher == null ? "not assigned" : teacher.name)
                .append('\n')
                .append("Duration: ").append(duration).append(" hour")
                .append(duration == 1 ? "" : "s");

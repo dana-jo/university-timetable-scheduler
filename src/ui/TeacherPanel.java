@@ -13,6 +13,7 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,38 +44,46 @@ final class TeacherPanel extends JPanel {
         fields.add(type);
         form.add(fields, BorderLayout.NORTH);
 
-        JPanel middle = new JPanel(new BorderLayout(8, 8));
+        JPanel middle = new JPanel(new BorderLayout(8, 12));
         middle.setOpaque(false);
-        middle.add(UiStyle.label("المواد التي يدرّسها"), BorderLayout.NORTH);
+
+        JPanel subjectSection = new JPanel(new BorderLayout(8, 8));
+        subjectSection.setOpaque(false);
+        subjectSection.add(UiStyle.label("المواد التي يدرّسها"), BorderLayout.NORTH);
         subjectChoices.setOpaque(false);
         JScrollPane subjectScroll = new JScrollPane(subjectChoices);
         subjectScroll.setBorder(null);
-        subjectScroll.setPreferredSize(new java.awt.Dimension(0, 90));
-        middle.add(subjectScroll, BorderLayout.CENTER);
+        subjectScroll.setPreferredSize(new Dimension(0, 48));
+        subjectSection.add(subjectScroll, BorderLayout.CENTER);
+        middle.add(subjectSection, BorderLayout.NORTH);
+        middle.add(availability, BorderLayout.CENTER);
         form.add(middle, BorderLayout.CENTER);
-        form.add(availability, BorderLayout.SOUTH);
 
         JButton add = new JButton("إضافة المدرّس");
         UiStyle.primary(add);
-        JPanel actions = new JPanel(new BorderLayout());
-        actions.setOpaque(false);
-        actions.add(add, BorderLayout.LINE_END);
-        JPanel outer = new JPanel(new BorderLayout(0, 10));
-        outer.setOpaque(false);
-        outer.add(form, BorderLayout.CENTER);
-        outer.add(actions, BorderLayout.SOUTH);
+        JPanel action = new JPanel(new BorderLayout());
+        action.setOpaque(false);
+        action.add(add, BorderLayout.LINE_END);
+        form.add(action, BorderLayout.SOUTH);
 
         JPanel listCard = new JPanel(new BorderLayout(8, 8));
         UiStyle.card(listCard);
         listCard.add(UiStyle.label("المدرسون المضافون"), BorderLayout.NORTH);
+
         teacherList.setFont(UiStyle.BODY);
-        listCard.add(new JScrollPane(teacherList), BorderLayout.CENTER);
+        teacherList.setFixedCellHeight(26);
+        JScrollPane teacherScroll = new JScrollPane(teacherList);
+        teacherScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        teacherScroll.setPreferredSize(new Dimension(0, 120));
+        teacherScroll.setMinimumSize(new Dimension(0, 120));
+        listCard.add(teacherScroll, BorderLayout.CENTER);
+
         JButton remove = new JButton("حذف المحدد");
         UiStyle.secondary(remove);
         remove.addActionListener(event -> removeTeacher());
         listCard.add(remove, BorderLayout.SOUTH);
 
-        add(outer, BorderLayout.NORTH);
+        add(form, BorderLayout.NORTH);
         add(listCard, BorderLayout.CENTER);
         add.addActionListener(event -> addTeacher());
         refreshSubjects();
@@ -94,12 +103,18 @@ final class TeacherPanel extends JPanel {
         subjectChoices.repaint();
     }
 
-    private void refresh() {
+    void refresh() {
         listModel.clear();
         for (InputData.TeacherData teacher : data.teachers) {
             listModel.addElement(teacher.name + "  |  " + teacher.type + "  |  "
                     + teacher.subjects.size() + " مواد  |  " + teacher.available.size() + " فترات تفرغ");
         }
+        int last = listModel.getSize() - 1;
+        if (last >= 0) {
+            teacherList.ensureIndexIsVisible(last);
+        }
+        revalidate();
+        repaint();
     }
 
     private void addTeacher() {
@@ -131,6 +146,10 @@ final class TeacherPanel extends JPanel {
         subjectChecks.forEach(check -> check.setSelected(false));
         availability.clearSelection();
         refresh();
+        int last = listModel.getSize() - 1;
+        if (last >= 0) {
+            teacherList.setSelectedIndex(last);
+        }
     }
 
     private void removeTeacher() {
