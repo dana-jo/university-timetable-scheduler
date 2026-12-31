@@ -21,7 +21,7 @@ public class Teacher {
     }
 
     public boolean canGiveThisSession(Session session){
-        return session.sessionType == sessionType && subjects.contains(session.subject);
+        return session.sessionType == this.sessionType && subjects.contains(session.subject);
     }
 
     public Teacher(String name, SessionType sessionType, List<Subject> subjects) {

@@ -1,5 +1,4 @@
 import model.*;
-import state.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,52 +9,47 @@ import java.util.Map;
 public class Main{
     public static void main(String[] args){
 
-        List<Cohort> cohorts = new ArrayList<>();
-        // List<Subject> subjects = new ArrayList<>();
+        // Subjects:
+        Subject search = new Subject("Search", 2, 2);
 
+        // Cohorts:
+        Cohort ai = new Cohort(4, Specialization.AI, 2);
+        Cohort se = new Cohort(4, Specialization.SE, 1);
+        ai.addSubject(search);
+        se.addSubject(search);
+        List<Cohort> cohorts = List.of(ai, se);
+
+        // Teachers:
+        Teacher doctor = new Teacher("Dr. Alex", SessionType.THEORETICAL, List.of(search));
+        Teacher engineer = new Teacher("Eng. Jordan", SessionType.PRACTICAL, List.of(search));
+        markTeacherFreeAllWeek(doctor);
+        markTeacherFreeAllWeek(engineer);
+        List<Teacher> teachers = List.of(doctor, engineer);
+
+        // Rooms:
+        Room hall = new Room("Hall 1", RoomType.HALL);
+        Room lab = new Room("Lab 1", RoomType.LAB);
+        markRoomFreeAllWeek(hall);
+        markRoomFreeAllWeek(lab);
+        List<Room> rooms = List.of(hall, lab);
+
+        List<Session> sessions = generateSessions(cohorts);
+
+        checkEverySessionHasATeacher(sessions, teachers);
+
+        for (Session session : sessions) {
+            System.out.println(session);
+            System.out.println();
+        }
         
-        Cohort AICohort = new Cohort(4, Specialization.AI,4);
-        Cohort SECohort = new Cohort(4, Specialization.SE, 5);
-
-        Subject s1 = new Subject("Searching_Algorithms", 3 ,2);
-        Subject s2 = new Subject("Neural_Networks", 2 ,2);
-        Subject s3 = new Subject("Operating_Systems", 2 ,3);
+    }
 
 
-        
-        AICohort.addSubject(s1);
-        AICohort.addSubject(s2);
-
-        SECohort.addSubject(s1);
-        SECohort.addSubject(s3);
-
-        cohorts.add(SECohort);
-        cohorts.add(AICohort);
-
-        Teacher theoreticalTeacher = new Teacher(
-                "Dr. Alex",
-                SessionType.THEORETICAL,
-                List.of(s1, s2, s3));
-        Teacher practicalTeacher = new Teacher(
-                "Eng. Jordan",
-                SessionType.PRACTICAL,
-                List.of(s1, s2, s3));
-
-        Teacher practicalTeacher2 = new Teacher(
-                "Eng. Adam",
-                SessionType.PRACTICAL,
-                List.of(s1, s2, s3));
-
-        markTeacherFreeAllWeek(theoreticalTeacher);
-        markTeacherFreeAllWeek(practicalTeacher);
-        markTeacherFreeAllWeek(practicalTeacher2);
-
-
-        List<Teacher> teachers = List.of(theoreticalTeacher, practicalTeacher, practicalTeacher2);
-
-        Map<Subject, Session> theoreticalSessions = new HashMap<>();
+    private static List<Session> generateSessions(List<Cohort> cohorts) {
+        Map<Subject, Session> theoreticalSessions = new LinkedHashMap<>();
         List<Session> practicalSessions = new ArrayList<>();
 
+        // Theoretical Sessions:
         for(Cohort c : cohorts){
             for(Subject s : c.subjects){
                 if(!theoreticalSessions.containsKey(s)){
@@ -70,10 +64,7 @@ public class Main{
             }
         }
 
-        // for (Cohort c : cohorts) {
-        //     System.out.println(c);
-        // }
-
+        // Practical Sessions:
         for(Cohort c : cohorts){
             for(int i=1; i<=c.num_of_groups; i++){
                 Group g = new Group(i, c);
@@ -84,82 +75,37 @@ public class Main{
             }            
         }
         
-
         List<Session> sessions = new ArrayList<>();
         sessions.addAll(theoreticalSessions.values());
         sessions.addAll(practicalSessions);
 
-        Map<Subject, Integer> teacherTurn = new LinkedHashMap<>();
-        for (Session session : sessions) {
-            List<Teacher> matches = new ArrayList<>();
-            for (Teacher teacher : teachers) {
-                if (teacher.canGiveThisSession(session)) {
-                    matches.add(teacher);
-                }
-            }
-
-            if (matches.isEmpty()) {
-                throw new IllegalStateException(
-                        "No teacher can give " + session.sessionType + " session for "
-                                + session.subject.name);
-            }
-
-            int turn = teacherTurn.getOrDefault(session.subject, 0);
-            session.teacher = matches.get(turn % matches.size());
-            teacherTurn.put(session.subject, turn + 1);
-        }
-
-        for (Session session : sessions) {
-            System.out.println(session);
-            System.out.println();
-        }
-
-        // ////////////////////////////////////////////////////////
-
-        Session searchingLecture =
-                new Session(s1, SessionType.THEORETICAL, 1);
-        searchingLecture.addCohortToTheoreticalSession(SECohort);
-        searchingLecture.addCohortToTheoreticalSession(AICohort);
-
-        Session neuralLecture =
-                new Session(s2, SessionType.THEORETICAL, 1);
-        neuralLecture.addCohortToTheoreticalSession(AICohort);
-
-        Session osLecture =
-                new Session(s3, SessionType.THEORETICAL, 1);
-        osLecture.addCohortToTheoreticalSession(SECohort);
-
-        Group aiGroup1 = new Group(1, AICohort);
-        Group seGroup1 = new Group(1, SECohort);
-
-        Session seGroup1Practical =
-                new Session(s1, SessionType.PRACTICAL, seGroup1, 1);
-        Session searchingAiGroup1Practical =
-                new Session(s1, SessionType.PRACTICAL, aiGroup1, 1);
-        Session neuralAiGroup1Practical =
-                new Session(s2, SessionType.PRACTICAL, aiGroup1, 1);
-        Session searchingSeGroup1Practical =
-                new Session(s1, SessionType.PRACTICAL, seGroup1, 1);
-
-        System.out.println(searchingAiGroup1Practical.sharesStudentsWith(searchingSeGroup1Practical));
-
-        searchingLecture.teacher = theoreticalTeacher;
-        Placement simplePlacement = new Placement(searchingLecture, 0, 0, new Room("Room 101", RoomType.HALL));
-        System.out.println(simplePlacement);
-
-        Schedule schedule1 = new Schedule();
-        Schedule schedule2 = null;
-        
-        schedule2 = schedule1.withAdded(simplePlacement);
-        
-        System.out.println("Schedule size: " + schedule1.size());
-        System.out.println("Schedule size: " + schedule2.size());
+        return sessions;
     }
 
+    private static void checkEverySessionHasATeacher(List<Session> sessions, List<Teacher> teachers) {
+        for (Session session : sessions) {
+            boolean hasTeacher = false;
+            for (Teacher teacher : teachers) {
+                if (teacher.canGiveThisSession(session)) {
+                    hasTeacher = true;
+                    break;
+                }
+            }
+            if (!hasTeacher) {
+                throw new RuntimeException("No teacher available for session: " + session);
+            }
+        }
+    }
 
     private static void markTeacherFreeAllWeek(Teacher teacher) {
         for (int day = 0; day < 5; day++) {
             teacher.markAvailable(day, 0, 9);
+        }
+    }
+
+    private static void markRoomFreeAllWeek(Room room) {
+        for (int day = 0; day < 5; day++) {
+            room.markAvailable(day, 0, 9);
         }
     }
 }

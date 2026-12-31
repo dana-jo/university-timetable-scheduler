@@ -9,12 +9,14 @@ public class Placement {
     public int day;
     public int startSlot;
     public Room room;
+    public Teacher teacher;
 
-    public Placement(Session session, int day, int startSlot, Room room) {
+    public Placement(Session session, int day, int startSlot, Room room, Teacher teacher) {
         this.session = session;
         this.day = day;
         this.startSlot = startSlot;
         this.room = room;
+        this.teacher = teacher;
     }
 
     public boolean overlapsInTime(Placement other){
@@ -38,13 +40,14 @@ public class Placement {
     public boolean isValid(){
         if(!this.room.isSuitableFor(this.session)) return false;
         if(!this.room.isAvailableFor(this.day, this.startSlot, this.session.duration)) return false;
-        if(!this.session.teacher.isAvailableFor(this.day, this.startSlot, this.session.duration)) return false;
+        if(!this.teacher.isAvailableFor(this.day, this.startSlot, this.session.duration)) return false;
+        if(!this.teacher.canGiveThisSession(this.session)) return false;
         return true;
     }
 
     public boolean clashesWith(Placement other){
         if(this.overlapsInTime(other)){
-            if(this.session.teacher == other.session.teacher) return true;
+            if(this.teacher == other.teacher) return true;
             if(this.room == other.room) return true;
             if(this.session.sharesStudentsWith(other.session))return true;
         }
@@ -71,7 +74,7 @@ public class Placement {
         StringBuilder result = new StringBuilder()
                 .append(session.subject.name)
                 .append(" | ").append(session.sessionType)
-                .append(" | ").append(session.teacher.name);
+                .append(" | ").append(teacher.name);
 
         if (session.group != null) {
             result.append(" | Group: ").append(session.group);
