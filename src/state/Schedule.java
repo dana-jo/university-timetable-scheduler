@@ -33,4 +33,26 @@ public class Schedule {
     public int size(){
         return this.placements.size();
     }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for(Placement p : placements){
+            sb.append(p.session.subject.name)
+              .append(" (")
+              .append(p.session.sessionType)
+              .append(") - ")
+              .append(p.teacher.name)
+              .append(" - ")
+              .append(p.room.name)
+              .append(" - ")
+              .append(p.getDayName())
+              .append(" - ")
+              .append(p.startSlot)
+              .append(" to ")
+              .append(p.startSlot + p.session.duration)
+              .append("\n");
+        }
+        return sb.toString();
+    }
 }

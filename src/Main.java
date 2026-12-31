@@ -1,7 +1,8 @@
 import model.*;
+import state.*;
+import search.*;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,7 +42,15 @@ public class Main{
             System.out.println(session);
             System.out.println();
         }
-        
+
+        DFS dfs = new DFS(sessions, teachers, rooms);
+
+        Schedule schedule = dfs.search();
+
+        System.out.println(schedule);
+        System.out.println("Number of generated schedules: " + dfs.num_of_generated_schedules);
+        System.out.println("Execution time: " + (dfs.endTime - dfs.startTime)/1000000.0 + " ms");
+        System.out.println("Maximum memory used: " + dfs.maxMemory / (1024 * 1024) + " MB");
     }
 
 
